@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {applyGenerationEvent,activityFor,generationProgress} from '../src/core/generation.js';
+const job=()=>({id:'job-1',stage:0,status:'Running',started:1000,model:'Plus',cost:8});
+const event=(sequence,phase,status='Running')=>({jobId:'job-1',sequence,phase,status,at:1000+sequence*100});
+test('only received backend events appear in activity, with their actual timestamps',()=>{const j=job();assert.deepEqual(activityFor(j),[]);applyGenerationEvent(j,event(0,0));applyGenerationEvent(j,event(4,4));assert.deepEqual(activityFor(j).map(e=>e.phase),[0,4]);assert.deepEqual(activityFor(j).map(e=>e.at),[1000,1400])});
+test('duplicate and out-of-order events cannot regress progress',()=>{const j=job();applyGenerationEvent(j,event(3,3));assert.equal(applyGenerationEvent(j,event(3,3)),false);assert.equal(applyGenerationEvent(j,event(2,2)),false);assert.equal(applyGenerationEvent(j,event(4,2)),false);assert.equal(j.stage,3);assert.equal(j.events.length,1)});
+test('foreign jobs, invalid phases, status and timestamps are rejected',()=>{for(const invalid of [{jobId:'other'},{phase:6},{phase:-1},{at:NaN},{at:900},{sequence:1.5},{status:'Unknown'}]){const j=job();assert.equal(applyGenerationEvent(j,{...event(1,1),...invalid}),false);assert.equal(j.events,undefined)}});
+test('completion requires a persisted plan ID; nonterminal progress never reaches 100',()=>{const j=job();assert.equal(applyGenerationEvent(j,event(5,5,'Completed')),false);applyGenerationEvent(j,event(5,5));assert.equal(generationProgress(j),95);applyGenerationEvent(j,{...event(6,5,'Completed'),planId:'plan-1'});assert.equal(generationProgress(j),100);assert.equal(j.planId,'plan-1')});
+test('terminal events cannot be overwritten and never grant browser credits',()=>{const j=job();applyGenerationEvent(j,event(2,2,'Cancelled'));assert.equal(applyGenerationEvent(j,event(3,3)),false);assert.equal(j.status,'Cancelled');assert.equal(j.model,'Plus');assert.equal(j.cost,8);assert.equal(j.credits,undefined)});

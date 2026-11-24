@@ -1,0 +1,10 @@
+/* Locally hosted Lato: no third-party font requests at runtime. */
+@font-face { font-family:Lato; src:url('../../public/assets/fonts/lato-400.ttf') format('truetype'); font-style:normal; font-weight:400 500; font-display:swap; }
+@font-face { font-family:Lato; src:url('../../public/assets/fonts/lato-700.ttf') format('truetype'); font-style:normal; font-weight:600 800; font-display:swap; }
+@font-face { font-family:Lato; src:url('../../public/assets/fonts/lato-900.ttf') format('truetype'); font-style:normal; font-weight:900; font-display:swap; }
+@font-face { font-family:Lato; src:url('../../public/assets/fonts/lato-400-italic.ttf') format('truetype'); font-style:italic; font-weight:400 500; font-display:swap; }
+@font-face { font-family:Lato; src:url('../../public/assets/fonts/lato-700-italic.ttf') format('truetype'); font-style:italic; font-weight:600 900; font-display:swap; }
+:root,html[data-theme=dark] { --ui-font:Lato,Arial,sans-serif; }
+body,body :not(.report-pages):not(.report-pages *) { font-family:Lato,Arial,sans-serif !important; }
+/* Documents retain their selectable fonts rather than disabling the editor. */
+.report-pages .report-page { font-family:inherit; }
