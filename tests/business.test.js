@@ -14,12 +14,6 @@ test('usage totals count input once, split models and isolate associates',()=>{
  assert.equal(consumption(s.usageEvents,{month:'2026-10'}).totals.total,0);
  assert.equal(canOpenRoute('salesAssociate','usage'),true);assert.equal(canOpenRoute('salesAssociate','sales'),false);
 });
-test('owner sales totals distinguish booked, collected and outstanding amounts',()=>{
- const s=previewWorkspace();const t=salesSummary(s.salesLeads,s.salesPayments,s.salesTasks);
- assert.equal(t.booked,1200000);assert.equal(t.received,600000);assert.equal(t.outstanding,600000);assert.equal(t.won,1);assert.equal(t.open,1);
- assert.equal(salesSummary(s.salesLeads,s.salesPayments,s.salesTasks,{associate:'demo-associate-2'}).won,0);
- assert.equal(salesSummary(s.salesLeads,s.salesPayments,s.salesTasks,{month:'2026-10'}).received,0);
-});
 test('sample checkout creates a sample invoice and cannot activate a live subscription',()=>{
  const s=previewWorkspace();simulateSubscription(s,'Pro','2026-11-24');
  assert.equal(s.tier,'Pro');assert.equal(s.credits,750);assert.equal(s.invoices[0].demo,true);
@@ -27,7 +21,7 @@ test('sample checkout creates a sample invoice and cannot activate a live subscr
  assert.throws(()=>simulateSubscription({...s,preview:false},'Plus','2026-11-24'));
  assert.throws(()=>simulateSubscription(s,'Unknown','2026-11-24'));
  assert.equal(workspaceRecords(s).has('usageEvents/DEMO-USAGE-1'),false);
- assert.ok(workspaceRecords(s).has('salesLeads/DEMO-LEAD-1'));
+ assert.equal(workspaceRecords(s).has('salesLeads/DEMO-LEAD-1'),false);
 });
 test('opportunities require active assignment, valid money and a lost reason',()=>{
  const s=previewWorkspace(),d={title:'Example',contactName:'Example',assignedTo:'demo-associate-1',value:'99.50',stage:'New'};

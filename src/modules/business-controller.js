@@ -17,7 +17,7 @@ export function createBusinessController({state:s,ui,render,showModal,closeModal
  async function action(action,el,id){
   if(!['new-opportunity','edit-opportunity','new-sales-task','complete-sales-task','record-sales-payment','refresh-business','demo-checkout','demo-cancel','demo-topup','demo-invoice','download-demo-invoice','preview-role'].includes(action))return false;
   try{
-   if(action==='preview-role'&&s.preview){s.role=s.role==='owner'?'salesAssociate':'owner';s.previewActorId=s.role==='owner'?'demo-owner':'demo-associate-1';ui.usageAssociate='';location.hash='#dashboard';render();return true;}
+   if(action==='preview-role'&&s.preview){s.role=s.role==='owner'?'dietPlanGenerator':'owner';s.previewActorId=s.role==='owner'?'demo-owner':'demo-associate-1';ui.usageAssociate='';location.hash='#dashboard';render();return true;}
    if(action==='refresh-business'){if(!s.preview){const workspace=s.workspaceId,uid=s.userId;const rows=await (await live()).usage(workspace,s.role);if(workspace!==s.workspaceId||uid!==s.userId)return true;s.usageEvents=rows;}render();return true;}
    if(!isOwner())throw Error('Only the practice owner can manage sales, team access and billing.');
    if(action==='new-opportunity'||action==='edit-opportunity')showModal(id?'Update opportunity':'New opportunity',opportunityForm(s,s.salesLeads?.find(l=>l.id===id)),'',true);
@@ -49,14 +49,14 @@ export function createBusinessController({state:s,ui,render,showModal,closeModal
     const lead={id:old?.id||'LEAD-'+crypto.randomUUID(),title:data.title.trim(),contactName:data.contactName.trim(),email:data.email||'',phone:data.phone||'',clientId:old?.clientId||'',source:data.source,assignedTo:data.assignedTo,valueMinor,currency:'INR',stage:data.stage,nextFollowUp:data.nextFollowUp||'',notes:data.notes||'',closedBy:closed?(old?.stage===data.stage?old.closedBy:data.assignedTo):'',closedOn:closed?(old?.stage===data.stage?old.closedOn:new Date().toISOString().slice(0,10)):'',lostReason:data.lostReason||'',receivedMinor:old?.receivedMinor||0,lastPaymentId:old?.lastPaymentId||''};
     if(old)Object.assign(old,lead);else s.salesLeads.push(lead);recordChange(s,old?'Updated':'Created','Sales opportunity',lead.title);
    });
-   if(form.id==='sales-task-form')await save(()=>{if(!s.teamMembers?.some(m=>m.id===data.assignedTo&&m.active))throw Error('Choose an active associate.');s.salesTasks ||= [];s.salesTasks.push({id:'TASK-'+crypto.randomUUID(),title:data.title.trim(),assignedTo:data.assignedTo,leadId:'',dueOn:data.dueOn,priority:data.priority,status:'Open',completedBy:'',completedOn:''});});
+   if(form.id==='sales-task-form')await save(()=>{if(!s.teamMembers?.some(m=>m.id===data.assignedTo&&m.active))throw Error('Choose an active generator.');s.salesTasks ||= [];s.salesTasks.push({id:'TASK-'+crypto.randomUUID(),title:data.title.trim(),assignedTo:data.assignedTo,leadId:'',dueOn:data.dueOn,priority:data.priority,status:'Open',completedBy:'',completedOn:''});});
    if(form.id==='sales-payment-form')await save(()=>{const l=s.salesLeads.find(l=>l.id===form.dataset.id),amountMinor=Math.round(Number(data.amount)*100);if(!l||l.stage!=='Won'||!Number.isSafeInteger(amountMinor)||amountMinor<=0||amountMinor>l.valueMinor-l.receivedMinor)throw Error('Enter an amount within the outstanding balance.');const id='PAY-'+crypto.randomUUID();s.salesPayments ||= [];s.salesPayments.push({id,leadId:l.id,assignedTo:l.closedBy,amountMinor,paidOn:data.paidOn,reference:data.reference.trim(),currency:'INR',status:'Recorded'});l.receivedMinor+=amountMinor;l.lastPaymentId=id;});
    if(form.id==='create-associate-form'){
     const submit=form.querySelector('button[type=submit]');if(submit.disabled)return true;submit.disabled=true;
     try{
      if(data.password.length<12)throw Error('Use a temporary password of at least 12 characters.');
-     if(s.preview){const id='demo-associate-'+crypto.randomUUID();s.teamMembers.push({id,name:data.name,email:data.email,active:true,role:'salesAssociate'});form.reset();toast('Sample associate added. No real login was created.');render();}
-     else{if(!requireWorkspace())return true;const workspace=s.workspaceId;await (await live()).createAssociate({workspaceId:workspace,name:data.name,email:data.email,password:data.password});if(s.workspaceId!==workspace)return true;form.reset();await refreshTeam();toast('Associate login created and practice access granted.');}
+     if(s.preview){const id='demo-associate-'+crypto.randomUUID();s.teamMembers.push({id,name:data.name,email:data.email,active:true,role:'dietPlanGenerator'});form.reset();toast('Sample generator added. No real login was created.');render();}
+     else{if(!requireWorkspace())return true;const workspace=s.workspaceId;await (await live()).createAssociate({workspaceId:workspace,name:data.name,email:data.email,password:data.password});if(s.workspaceId!==workspace)return true;form.reset();await refreshTeam();toast('Generator login created and practice access granted.');}
     }catch(e){toast(e.code==='functions/not-found'?'Account creation needs the prepared server function to be deployed.':e.message||'Account creation failed.');}
     finally{form.querySelector('[name=password]').value='';submit.disabled=false;}
    }

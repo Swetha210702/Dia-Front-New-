@@ -2,7 +2,7 @@ import {emptyWorkspace} from '../core/workspace-state.js';
 import {workspaceRecords,recordChanges} from './workspace-records.js';
 import {canWriteRecord} from '../core/access-policy.js';
 import {safeWorkspaceId} from './workspace-access.js';
-const writable=['settings','clients','assessments','plans','checkins','trash','activity','notificationReads','salesLeads','salesTasks','employees','salesTargets','salesPayments'];
+const writable=['settings','clients','assessments','plans','checkins','trash','activity','notificationReads','personalNotificationReads','salesLeads','salesTasks','employees','salesTargets','salesPayments'];
 const readOnly={generations:'jobs',invoices:'invoices',creditLedger:'creditHistory',notifications:'notifications',usageEvents:'usageEvents'};
 const optionalBusiness=new Set(['salesLeads','salesTasks','employees','salesTargets','salesPayments','usageEvents']);
 const denied=()=>Object.assign(Error('Workspace access is unavailable.'),{code:'permission-denied'});
@@ -19,9 +19,9 @@ export function createFirestoreWorkspace(db,sdk,getAccount){
  };
  async function validate(tx,token){
   const actor=access(token);
-  if(role==='salesAssociate'){
+  if(role!=='owner'){
    const member=await tx.get(sdk.doc(db,'workspaces',workspace,'members',actor));
-   if(!member.exists()||member.data().role!=='salesAssociate'||member.data().active!==true)throw denied();
+   if(!member.exists()||!['dietPlanGenerator','salesAssociate'].includes(member.data().role)||member.data().active!==true)throw denied();
   }
   access(token);
  }
@@ -30,7 +30,7 @@ export function createFirestoreWorkspace(db,sdk,getAccount){
   async loadWorkspace(account,options={}){
    close();identity=account.uid;workspace=options.workspaceId||account.uid;
    if(!safeWorkspaceId(workspace))throw denied();
-   role=workspace===account.uid?'owner':'salesAssociate';const token=version;
+   role=workspace===account.uid?'owner':'dietPlanGenerator';const token=version;
    const actor=access(token),root=sdk.doc(db,'workspaces',workspace);
    try{
     await bounded(sdk.runTransaction(db,async tx=>{
@@ -40,11 +40,11 @@ export function createFirestoreWorkspace(db,sdk,getAccount){
     }));
     access(token);
     const state=emptyWorkspace();
-    const collections=role==='owner'?[...writable,...Object.keys(readOnly)]:['clients','assessments','plans','checkins','activity','generations','usageEvents'];
+    const collections=role==='owner'?[...writable.filter(n=>n!=='personalNotificationReads'),...Object.keys(readOnly)]:['clients','assessments','plans','checkins','activity','generations','usageEvents','notifications','personalNotificationReads'];
     const groups=await bounded(Promise.all(collections.map(async name=>{
      let ref=sdk.collection(db,'workspaces',workspace,name);
-     if(role==='salesAssociate'&&name==='usageEvents')ref=sdk.query(ref,sdk.where('payload.actorId','==',actor));
-     if(role==='salesAssociate'&&name==='activity')ref=sdk.query(ref,sdk.where('createdBy','==',actor));
+     if(name==='personalNotificationReads'||(role!=='owner'&&name==='usageEvents'))ref=sdk.query(ref,sdk.where('payload.actorId','==',actor));
+     if(role!=='owner'&&name==='activity')ref=sdk.query(ref,sdk.where('createdBy','==',actor));
      try{return [name,await sdk.getDocs(ref)];}
      catch(error){if(!optionalBusiness.has(name))throw error;state.businessLoadError='Team reporting could not be loaded. The updated reporting rules may need to be published. Your original workspace is still available.';return [name,{docs:[]}];}
     })));
@@ -56,21 +56,21 @@ export function createFirestoreWorkspace(db,sdk,getAccount){
       if(name==='settings'&&doc.id==='profile')Object.assign(state,payload);
       else if(name==='settings'&&doc.id==='automation')state.automations=payload;
       else if(name==='assessments')state.intakeDrafts[doc.id]=payload;
-      else if(name==='notificationReads')continue;
+      else if(['notificationReads','personalNotificationReads'].includes(name))continue;
       else if(name!=='settings'){const field=({clients:'clients',plans:'plans',checkins:'progress',trash:'trash',activity:'activity'})[name]||name;(state[field] ||= []).push(payload);}
      }
     }
-    for(const notification of state.notifications)notification.read=nextBaseline.get(`notificationReads/${notification.id}`)?.payload.read===true;
+    for(const notification of state.notifications)notification.read=nextBaseline.get(role==='owner'?`notificationReads/${notification.id}`:`personalNotificationReads/${actor}--${notification.id}`)?.payload.read===true;
     const entitlement=await bounded(sdk.getDoc(sdk.doc(db,'workspaces',workspace,'entitlements','current')));
     if(entitlement.exists()){const e=entitlement.data();state.tier=['Standard','Pro','Plus'].includes(e.tier)?e.tier:null;state.credits=Number.isSafeInteger(e.credits)&&e.credits>=0?e.credits:0;}
     access(token);baseline=nextBaseline;loaded=true;
     state.workspaceId=workspace;state.verified=true;state.role=role;
-    if(role==='salesAssociate'){
+    if(role!=='owner'){
      state.onboarded=true;state.tourDone=true;
-     state.profile.name=account.displayName||options.memberName||'Sales associate';state.profile.email=account.email||'';state.profile.company=options.name||'Shared practice';
+     state.profile.name=account.displayName||options.memberName||'Diet plan generator';state.profile.email=account.email||'';state.profile.company=options.name||'Shared practice';
      if(sdk.onSnapshot)stopMember=sdk.onSnapshot(sdk.doc(db,'workspaces',workspace,'members',actor),snapshot=>{
       if(token!==version)return;
-      if(!snapshot.exists()||snapshot.data().role!=='salesAssociate'||snapshot.data().active!==true){close();options.onAccessLost?.(denied());}
+      if(!snapshot.exists()||!['dietPlanGenerator','salesAssociate'].includes(snapshot.data().role)||snapshot.data().active!==true){close();options.onAccessLost?.(denied());}
      },error=>{if(token===version){close();options.onAccessLost?.(error);}});
     }
     return state;

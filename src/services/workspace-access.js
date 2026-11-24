@@ -8,7 +8,7 @@ export function createWorkspaceAccess(db,sdk,getAccount) {
    const user=account();
    const snapshot=await sdk.getDocs(sdk.collection(db,'userWorkspaceAccess',user.uid,'workspaces'));
    if(getAccount()?.uid!==user.uid)throw invalid();
-   return snapshot.docs.filter(d=>d.id!==user.uid).map(d=>({id:d.id,name:String(d.data().name||'Shared practice'),role:'salesAssociate'}));
+   return snapshot.docs.filter(d=>d.id!==user.uid).map(d=>({id:d.id,name:String(d.data().name||'Shared practice'),role:'dietPlanGenerator'}));
   },
   async members(workspaceId) {
    owner(workspaceId);
@@ -20,7 +20,7 @@ export function createWorkspaceAccess(db,sdk,getAccount) {
    const user=owner(workspaceId);
    if(!safeWorkspaceId(uid)||uid===workspaceId||typeof name!=='string'||!name.trim()||name.length>200||typeof active!=='boolean')throw Object.assign(Error('Enter a valid account UID and name.'),{code:'invalid-member'});
    const batch=sdk.writeBatch(db);
-   batch.set(sdk.doc(db,'workspaces',workspaceId,'members',uid),{role:'salesAssociate',name:name.trim(),active,updatedBy:user.uid,updatedAt:sdk.serverTimestamp()});
+   batch.set(sdk.doc(db,'workspaces',workspaceId,'members',uid),{role:'dietPlanGenerator',name:name.trim(),active,updatedBy:user.uid,updatedAt:sdk.serverTimestamp()});
    const directory=sdk.doc(db,'userWorkspaceAccess',uid,'workspaces',workspaceId);
    if(active)batch.set(directory,{name:String(practiceName||'Shared practice').slice(0,200)});else batch.delete(directory);
    await batch.commit();owner(workspaceId);

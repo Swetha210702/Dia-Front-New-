@@ -77,10 +77,10 @@ test('anonymous and unrelated users cannot read practice or clinical records', a
 });
 test('associate clinical subscriptions work but business collections stay private', async () => {
   await grant(); const store = db(associate);
-  for (const c of ['clients','assessments','plans','checkins','generations','entitlements']) {
+  for (const c of ['clients','assessments','plans','checkins','generations','entitlements','notifications']) {
     await assertSucceeds(getDocs(collection(store, 'workspaces', owner, c)));
   }
-  for (const c of ['settings','invoices','creditLedger','files','notifications','trash','activity','members']) {
+  for (const c of ['settings','invoices','creditLedger','files','trash','activity','members']) {
     await assertFails(getDocs(collection(store, 'workspaces', owner, c)));
     if (c == 'activity') {
       await env.withSecurityRulesDisabled(async ctx => setDoc(ref(ctx.firestore(), c, 'current'), envelope({id: 'current'})));
@@ -326,3 +326,44 @@ test('usage ledger is server-only and associates can query only their own provid
  await grant(false);
  await assertFails(getDoc(ref(db(associate),'usageEvents','usage-'+associate)));
 });
+
+test('canonical generator role can use all clients but cannot alter owner assignments',async()=>{
+ const store=db(owner),batch=writeBatch(store);
+ batch.set(ref(store,'members',associate),{...member(),role:'dietPlanGenerator'});
+ batch.set(doc(store,'userWorkspaceAccess',associate,'workspaces',owner),{name:'Practice'});await assertSucceeds(batch.commit());
+ await assertSucceeds(setDoc(ref(store,'clients',client.id),envelope({...client,assignedGeneratorId:associate})));
+ await assertSucceeds(getDocs(collection(db(associate),'workspaces',owner,'clients')));
+ await assertSucceeds(updateDoc(ref(db(associate),'clients',client.id),{payload:{...client,name:'Updated',assignedGeneratorId:associate},updatedBy:associate,updatedAt:serverTimestamp(),revision:2}));
+ await assertFails(updateDoc(ref(db(associate),'clients',client.id),{payload:{...client,assignedGeneratorId:''},updatedBy:associate,updatedAt:serverTimestamp(),revision:3}));
+ await assertSucceeds(updateDoc(ref(store,'clients',client.id),{payload:{...client,assignedGeneratorId:''},updatedBy:owner,updatedAt:serverTimestamp(),revision:3}));
+ await assertFails(setDoc(ref(db(associate),'clients','C2'),envelope({...client,id:'C2',assignedGeneratorId:associate},associate)));
+});
+
+test('generators read practice notifications and keep read receipts private',async()=>{
+ await grant();
+ await env.withSecurityRulesDisabled(async c=>{await setDoc(ref(c.firestore(),'notifications','N1'),envelope({id:'N1',title:'Plan ready'}));});
+ const store=db(associate),id=associate+'--N1';
+ await assertSucceeds(getDocs(collection(store,'workspaces',owner,'notifications')));
+ const payload={id,notificationId:'N1',actorId:associate,read:true};
+ await assertSucceeds(setDoc(ref(store,'personalNotificationReads',id),envelope(payload,associate)));
+ await assertSucceeds(getDocs(firestoreSdk.query(collection(store,'workspaces',owner,'personalNotificationReads'),firestoreSdk.where('payload.actorId','==',associate))));
+ await assertFails(getDocs(collection(store,'workspaces',owner,'personalNotificationReads')));
+ await assertFails(getDoc(ref(db(owner),'personalNotificationReads',id)));
+ await assertFails(setDoc(ref(store,'personalNotificationReads','forged'),envelope({...payload,id:'forged',actorId:owner},associate)));
+ await assertFails(setDoc(ref(store,'notificationReads','N1'),envelope({id:'N1',read:true},associate)));
+ await grant(false);
+ await assertFails(getDoc(ref(store,'personalNotificationReads',id)));
+});
+
+ test('generator repository saves and reloads personal read status without changing owner receipts',async()=>{
+ await grant();
+ await env.withSecurityRulesDisabled(async c=>{await setDoc(ref(c.firestore(),'notifications','N1'),envelope({id:'N1',title:'Plan ready'}));});
+ const account={uid:associate,email:'generator@example.invalid'};
+ const repo=createFirestoreWorkspace(db(associate),firestoreSdk,()=>account);
+ let state=await repo.loadWorkspace(account,{workspaceId:owner});state.userId=associate;
+ assert.equal(state.notifications[0].read,false);
+ state.notifications[0].read=true;await repo.saveWorkspace(state);repo.close();
+ const again=createFirestoreWorkspace(db(associate),firestoreSdk,()=>account);
+ state=await again.loadWorkspace(account,{workspaceId:owner});assert.equal(state.notifications[0].read,true);again.close();
+ assert.equal((await getDoc(ref(db(owner),'notificationReads','N1'))).exists(),false);
+ });

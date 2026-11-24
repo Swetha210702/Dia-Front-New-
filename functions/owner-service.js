@@ -6,7 +6,7 @@ export function validateAssociate(data){
 // Admin SDK operations are injected so ownership and rollback are testable.
 export async function provisionAssociate({actorId,data,db,auth,timestamp}){
  const input=validateAssociate(data);
- if(!actorId||actorId!==input.workspaceId)throw Object.assign(Error('Only the practice owner can create associate accounts.'),{code:'permission-denied'});
+ if(!actorId||actorId!==input.workspaceId)throw Object.assign(Error('Only the practice owner can create generator accounts.'),{code:'permission-denied'});
  const root=await db.doc('workspaces/'+input.workspaceId).get();
  if(!root.exists||root.data().ownerId!==actorId)throw Object.assign(Error('Practice ownership could not be verified.'),{code:'permission-denied'});
  const user=await auth.createUser({email:input.email,password:input.password,displayName:input.name,emailVerified:false});
@@ -16,9 +16,9 @@ export async function provisionAssociate({actorId,data,db,auth,timestamp}){
    const workspace=await tx.get(db.doc('workspaces/'+input.workspaceId));
    if(workspace.data()?.ownerId!==actorId)throw Object.assign(Error('Ownership changed.'),{code:'permission-denied'});
    const base='workspaces/'+input.workspaceId;
-   tx.set(db.doc(base+'/members/'+user.uid),{role:'salesAssociate',name:input.name,active:true,updatedBy:actorId,updatedAt:timestamp()});
+   tx.set(db.doc(base+'/members/'+user.uid),{role:'dietPlanGenerator',name:input.name,active:true,updatedBy:actorId,updatedAt:timestamp()});
    tx.set(db.doc('userWorkspaceAccess/'+user.uid+'/workspaces/'+input.workspaceId),{name:'Shared practice'});
-   tx.set(db.doc(base+'/employees/'+user.uid),{workspaceId:input.workspaceId,id:user.uid,schemaVersion:1,createdBy:actorId,updatedBy:actorId,createdAt:timestamp(),updatedAt:timestamp(),revision:1,active:true,payload:{id:user.uid,name:input.name,jobTitle:'Sales associate',manager:actorId,email:input.email,phone:'',startOn:new Date().toISOString().slice(0,10),status:'Active',clientIds:[]}});
+   tx.set(db.doc(base+'/employees/'+user.uid),{workspaceId:input.workspaceId,id:user.uid,schemaVersion:1,createdBy:actorId,updatedBy:actorId,createdAt:timestamp(),updatedAt:timestamp(),revision:1,active:true,payload:{id:user.uid,name:input.name,jobTitle:'Diet plan generator',manager:actorId,email:input.email,phone:'',startOn:new Date().toISOString().slice(0,10),status:'Active',clientIds:[]}});
   });
  }catch(error){try{await auth.deleteUser(user.uid);}catch{/* Do not expose or log the password. Membership is not granted on failure. */}throw error;}
  return {uid:user.uid,email:input.email,name:input.name};

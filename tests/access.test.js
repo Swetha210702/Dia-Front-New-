@@ -36,7 +36,7 @@ test('owner loads the existing practice and saves without changing its identity'
 });
 test('associate uses canonical membership and only subscribes to clinical data and own activity',async()=>{
  const f=fixture('sales-1');const state=await f.repository.loadWorkspace(f.user(),{workspaceId:'owner-1',name:'Clinic'});
- assert.equal(state.role,'salesAssociate');assert.equal(state.workspaceId,'owner-1');assert.equal(state.onboarded,true);assert.equal(state.clients.length,1);
+ assert.equal(state.role,'dietPlanGenerator');assert.equal(state.workspaceId,'owner-1');assert.equal(state.onboarded,true);assert.equal(state.clients.length,1);
  const collections=f.reads.filter(x=>typeof x==='string');assert.ok(!collections.some(x=>x.endsWith('/settings')||x.endsWith('/invoices')||x.endsWith('/trash')));
  assert.ok(f.reads.some(x=>x.filter?.field==='createdBy'&&x.filter.value==='sales-1'));
  state.clients[0].name='Edited by associate';state.userId='sales-1';recordChange(state,'Updated','Client','Edited');
@@ -70,9 +70,9 @@ test('owner grants/revokes/restores both canonical membership and discovery atom
  await f.access.setMember('owner-1',{uid:'sales-2',name:'New associate'});assert.equal(f.data.get('workspaces/owner-1/members/sales-2').active,true);
 });
 test('sales route, form and action policy preserves clinical work and hides owner administration',()=>{
- for(const route of ['dashboard','clients','diet-plans','create','report-editor','progress'])assert.equal(canOpenRoute('salesAssociate',route),true);
- for(const route of ['team-access','settings','analysis','subscriptions','billing','notifications'])assert.equal(canOpenRoute('salesAssociate',route),false);
+ for(const route of ['dashboard','clients','diet-plans','create','report-editor','progress','analysis','settings','notifications'])assert.equal(canOpenRoute('salesAssociate',route),true);
+ for(const route of ['team-access','subscriptions','billing','generators'])assert.equal(canOpenRoute('salesAssociate',route),false);
  for(const action of ['add-client','edit-client','client-create','edit-plan','save-draft','publish-plan','add-checkin'])assert.equal(canUseAction('salesAssociate',action),true);
- for(const action of ['trash-record','confirm-trash-record','choose-tier','buy-credits','go-settings'])assert.equal(canUseAction('salesAssociate',action),false);
+ for(const action of ['trash-record','confirm-trash-record','choose-tier','buy-credits'])assert.equal(canUseAction('salesAssociate',action),false);
  assert.equal(canSubmitForm('salesAssociate','settings-form'),false);assert.equal(canSubmitForm('salesAssociate','intake-form'),true);
 });

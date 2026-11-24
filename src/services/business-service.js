@@ -12,7 +12,7 @@ export async function initializeBusinessService(){
    return snapshot.docs.filter(d=>d.data().active!==false).map(d=>({...d.data().payload,id:d.id}));
   },
   async createAssociate(data){
-   const call=functions.httpsCallable(functions.getFunctions(app,'us-central1'),'createSalesAssociate');
+   const call=functions.httpsCallable(functions.getFunctions(app,'us-central1'),'createDietPlanGenerator');
    return (await bounded(call(data))).data;
   }
  };

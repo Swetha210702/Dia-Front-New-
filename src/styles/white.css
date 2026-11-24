@@ -73,3 +73,5 @@ form fieldset+.check { margin-top:24px; }
 .nav-item[href='#usage'] { --icon-ink:#705399; --icon-tint:#f1ecf7; }
 @media(max-width:900px){.topbar{flex-wrap:wrap;gap:12px}.topbar #global-search{order:3;flex-basis:100%;max-width:none}.business-filters{gap:12px}.form-panel .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.business-filters .field{flex-basis:100%}.business-filters>.btn{width:100%}.preview-role{font-size:11px}.form-panel .metrics-grid{grid-template-columns:1fr}.form-panel{padding:20px}.form-grid{grid-template-columns:minmax(0,1fr)}.field{min-width:0}input,textarea,.select-control{max-width:100%;box-sizing:border-box}}
+
+.nav-item[href='#generators'] { --icon-ink:#16746d; --icon-tint:#e4f3f0; }

@@ -22,7 +22,7 @@ export function workspaceRecords(state){
  put('settings','automation',{...state.automations,runs:{}});
  for(const [field,collection] of [['clients','clients'],['plans','plans'],['progress','checkins'],['trash','trash'],['activity','activity'],['salesLeads','salesLeads'],['salesTasks','salesTasks'],['employees','employees'],['salesTargets','salesTargets'],['salesPayments','salesPayments']])for(const record of state[field]||[])put(collection,record.id,record);
  for(const [id,draft] of Object.entries(state.intakeDrafts||{}))put('assessments',id,{...draft,id});
- for(const record of state.notifications||[])put('notificationReads',record.id,{id:record.id,read:record.read===true});
+ for(const record of state.notifications||[]){if(state.role&&state.role!=='owner'){const id=(state.previewActorId||state.userId||state.session?.uid)+'--'+record.id;put('personalNotificationReads',id,{id,notificationId:record.id,actorId:state.previewActorId||state.userId||state.session?.uid,read:record.read===true});}else put('notificationReads',record.id,{id:record.id,read:record.read===true});}
  return records;
 }
 export function recordChanges(previous,next){
