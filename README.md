@@ -1,3 +1,5 @@
+> **Latest portable package:** open [START-HERE.md](START-HERE.md) for the current demo, double-click launchers and exact source/build instructions. Older feature notes below describe earlier milestones.
+
 > Current role model: **Owner / Diet plan generator**. Generators can access all practice clients. Assignments are owner-controlled reporting labels, not access restrictions. See [generator workflows](docs/generator-workflows.md).
 
 # Dietograms website
@@ -59,3 +61,12 @@ source edits nor local previews publish rules/functions or update installed apps
 The new screens are tested at 320, 390, 768 and 1440 pixels. Latest checks: 85
 website tests, 32 database emulator tests, 109 Flutter tests, clean Dart analysis
 and successful web builds. The 42 original protected website files are intact.
+
+
+Latest changes (26 November 2026): Standard/Plus/Pro pricing, 100/400/1000 credits,
+10/50-credit packs, one output per credit, Credits navigation and the supplied
+booklet format with editable image boxes. See docs/booklet-credits-update.md for current verification and remaining service activation.
+
+## Saved application release — 1.8.6+16
+
+The shared Dart app is now included in [flutter/](flutter/README.md), with iOS, Android, macOS, Windows and web projects. The existing JavaScript website remains at the repository root. See [Flutter release status](flutter/RELEASE_STATUS.md) for verified checks and remaining real-device tests. Native Firebase configuration and signing credentials are kept local; `flutter/firebase.native.example.json` documents the required platform keys. This source release does not deploy the website, Cloud Functions or payment/model services.

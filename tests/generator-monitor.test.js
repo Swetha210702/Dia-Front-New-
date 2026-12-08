@@ -18,6 +18,6 @@ test('assignments can be reassigned or cleared only by the owner and do not filt
  assert.equal(s.clients.length,2);assignGenerator(s,'DEMO-1001','');
  assert.throws(()=>assignGenerator(s,'DEMO-1001','stranger'));
  s.role='dietPlanGenerator';assert.throws(()=>assignGenerator(s,'DEMO-1001','demo-associate-1'));
- for(const route of ['clients','create','diet-plans','progress','usage'])assert.equal(canOpenRoute(s.role,route),true);
+ for(const route of ['clients','create','diet-plans','progress','credits'])assert.equal(canOpenRoute(s.role,route),true);
  assert.equal(canOpenRoute(s.role,'generators'),false);
 });

@@ -67,3 +67,9 @@ test('connecting auth alone cannot enable repository, generation, billing or fil
  assert.equal(canWriteWorkspace({userId:'account-1',workspaceId:null,verified:false}),false);
  connectServices({});
 });
+test('Google sign-in uses account chooser and requested persistence without exposing tokens',async()=>{
+ const f=fixture();f.sdk.GoogleAuthProvider=class {setCustomParameters(v){this.parameters=v;}};
+ f.sdk.signInWithPopup=async(auth,provider)=>{assert.equal(provider.parameters.prompt,'select_account');f.calls.push(['google',auth]);return {user:f.user};};
+ const user=await f.adapter.signInGoogle({remember:true});assert.equal(user.uid,'account-1');assert.equal('accessToken' in user,false);assert.equal(f.calls[0][2],'local');
+ f.sdk.setPersistence=async()=>{throw Error('blocked');};await assert.rejects(f.adapter.signInGoogle());
+});

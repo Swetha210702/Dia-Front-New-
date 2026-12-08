@@ -1,12 +1,12 @@
-/* Requested white palette; original layout and optional dark theme are preserved. */
+/* Logo-matched warm neutral palette; original layout and dark theme are preserved. */
 :root:not([data-theme=dark]) {
-  --page: #fff;
-  --surface: #fff;
-  --surface-alt: #fff;
-  --bg: #fff;
+  --page: #f7f6f3;
+  --surface: #f7f6f3;
+  --surface-alt: #f7f6f3;
+  --bg: #f7f6f3;
 }
 html:not([data-theme=dark]) :is(body,.login-page,.login-story,.app-shell,.workspace,.main-content,.sidebar,.topbar,.panel,.metric,.hero-panel,.hero-mini,.warm-panel,.credit-card,.workspace-select,.account-details,.client-context,.client-agreement,.illustration-card,.login-form-card,.setup-page,.setup-aside,.setup-card,.modal,.intake-panel,.intake-banner,.intake-progress-card,.intake-summary-section,.intake-stepper,.intake-help,.assessment-sheet,.notice,.notification-row,.pricing-card,.topup-card,.document-canvas,.rich-toolbar,.format-button,.workspace-pill,.practice-documents>div,#global-search,th,input:not([type=checkbox]):not([type=radio]):not([type=color]),textarea,.select-trigger,.select-menu,.choice-card,.client-list-item) {
-  background: #fff !important;
+  background: #f7f6f3 !important;
 }
 html:not([data-theme=dark]) :is(.hero-panel h2,.hero-panel .eyebrow,.hero-mini strong,.warm-panel h2) { color: var(--ink); }
 html:not([data-theme=dark]) :is(.hero-panel p,.hero-mini>span,.hero-mini small,.warm-panel p,.warm-panel .eyebrow) { color: var(--muted); }
@@ -75,3 +75,18 @@ form fieldset+.check { margin-top:24px; }
 @media(max-width:600px){.business-filters .field{flex-basis:100%}.business-filters>.btn{width:100%}.preview-role{font-size:11px}.form-panel .metrics-grid{grid-template-columns:1fr}.form-panel{padding:20px}.form-grid{grid-template-columns:minmax(0,1fr)}.field{min-width:0}input,textarea,.select-control{max-width:100%;box-sizing:border-box}}
 
 .nav-item[href='#generators'] { --icon-ink:#16746d; --icon-tint:#e4f3f0; }
+
+.google-auth{display:grid;gap:12px;justify-items:center;margin:20px 0}.google-auth button{display:flex;align-items:center;justify-content:center;gap:12px}
+
+/* Match neutral controls and the unfiltered logo to the same warm surface. */
+html:not([data-theme=dark]) :is(.brand,.mobile-brand,.secondary,.icon-button,.theme-toggle,.workspace-connection-banner,.wizard-steps,.document-toolbar,.document-menu,.document-properties,.document-ruler,select) {
+  background: #f7f6f3;
+}
+html .brand .dietograms-logo,
+html .mobile-brand .dietograms-logo,
+html .report-logo img,
+html .sheet-logo-button img {
+  background: #f7f6f3;
+  filter: none;
+  mix-blend-mode: normal;
+}

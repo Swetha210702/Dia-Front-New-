@@ -10,6 +10,11 @@ export function createFirebaseAuthAdapter(auth,sdk) {
       const result=await sdk.signInWithEmailAndPassword(auth,email.trim(),password);
       return account(result.user);
     },
+    async signInGoogle({remember=false}={}) {
+      await sdk.setPersistence(auth,remember?sdk.browserLocalPersistence:sdk.browserSessionPersistence);
+      const provider=new sdk.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+      const result=await sdk.signInWithPopup(auth,provider);return account(result.user);
+    },
     signOut(){return sdk.signOut(auth)},
     async resetPassword(email) {
       try {await sdk.sendPasswordResetEmail(auth,email.trim())}

@@ -1,0 +1,182 @@
+{
+  "id": "dietograms-booklet-v1",
+  "version": 1,
+  "pageSize": "A4",
+  "accent": "#679900",
+  "highlight": "#afe04d",
+  "referencePages": 21,
+  "mealColumns": [
+    "Time",
+    "Meals",
+    "Know why you eat",
+    "Cals"
+  ],
+  "pages": [
+    {
+      "id": "cover",
+      "title": "Here\u2019s your Customised Diet Plan",
+      "kind": "cover",
+      "imageSlots": [
+        "cover-hero"
+      ]
+    },
+    {
+      "id": "welcome",
+      "title": "Here is a quick preview of how to use the diet plan",
+      "kind": "welcome",
+      "imageSlots": [
+        "welcome-food"
+      ]
+    },
+    {
+      "id": "contents",
+      "title": "Overview of Contents",
+      "kind": "contents",
+      "imageSlots": [
+        "contents-food"
+      ]
+    },
+    {
+      "id": "client",
+      "title": "Client details",
+      "kind": "client",
+      "imageSlots": [
+        "client-fitness"
+      ]
+    },
+    {
+      "id": "meals-1",
+      "title": "Customised Diet Plan",
+      "kind": "meals",
+      "imageSlots": []
+    },
+    {
+      "id": "meals-2",
+      "title": "Customised Diet Plan",
+      "kind": "meals",
+      "imageSlots": []
+    },
+    {
+      "id": "meals-3",
+      "title": "Customised Diet Plan",
+      "kind": "meals",
+      "imageSlots": []
+    },
+    {
+      "id": "meals-4",
+      "title": "Customised Diet Plan",
+      "kind": "meals",
+      "imageSlots": []
+    },
+    {
+      "id": "meals-5",
+      "title": "Customised Diet Plan",
+      "kind": "meals",
+      "imageSlots": []
+    },
+    {
+      "id": "notes-1",
+      "title": "Important notes from our nutritionist",
+      "kind": "nutritionistNotes",
+      "imageSlots": [
+        "nutritionist-1"
+      ]
+    },
+    {
+      "id": "notes-2",
+      "title": "Important notes from our nutritionist",
+      "kind": "personalisedNotes",
+      "imageSlots": [
+        "nutritionist-2"
+      ]
+    },
+    {
+      "id": "nutrition",
+      "title": "Nutritional guidelines",
+      "kind": "nutritionalGuidelines",
+      "imageSlots": [
+        "nutrition-protein",
+        "nutrition-carbs",
+        "nutrition-fats"
+      ]
+    },
+    {
+      "id": "preparation",
+      "title": "Meal Preparation Tips",
+      "kind": "mealPreparation",
+      "imageSlots": [
+        "preparation-1",
+        "preparation-2",
+        "preparation-3"
+      ]
+    },
+    {
+      "id": "shopping",
+      "title": "Shopping List and Tips",
+      "kind": "shopping",
+      "imageSlots": [
+        "shopping-1",
+        "shopping-2",
+        "shopping-3"
+      ]
+    },
+    {
+      "id": "budget",
+      "title": "Budget Shopping Advice",
+      "kind": "budget",
+      "imageSlots": [
+        "budget-shopping"
+      ]
+    },
+    {
+      "id": "lifestyle",
+      "title": "Behavioral And Lifestyle Tips",
+      "kind": "lifestyle",
+      "imageSlots": [
+        "exercise-diagram"
+      ]
+    },
+    {
+      "id": "goals",
+      "title": "Tips for Mindful Eating and Building Healthy Habits",
+      "kind": "goals",
+      "imageSlots": [
+        "goals-food",
+        "goals-activity",
+        "goals-progress"
+      ]
+    },
+    {
+      "id": "progress",
+      "title": "Tips for Measuring Progress and Celebrating Milestones",
+      "kind": "progress",
+      "imageSlots": [
+        "progress-measurements",
+        "progress-wellbeing",
+        "progress-milestones"
+      ]
+    },
+    {
+      "id": "disclaimer",
+      "title": "Disclaimer",
+      "kind": "disclaimer",
+      "imageSlots": [
+        "disclaimer-image"
+      ]
+    },
+    {
+      "id": "closing",
+      "title": "Happy Dieting",
+      "kind": "closing",
+      "imageSlots": [
+        "feedback-image"
+      ]
+    },
+    {
+      "id": "thanks",
+      "title": "Thank You",
+      "kind": "thanks",
+      "imageSlots": []
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-export const models={Standard:{cost:3,price:null,credits:null,description:'Everyday nutrition workflows'},Pro:{cost:5,price:null,credits:null,description:'More detailed planning and reasoning'},Plus:{cost:8,price:null,credits:null,description:'The most advanced planning tier'}};
+export const models={Standard:{cost:1,price:10000,credits:null,description:'Everyday nutrition workflows'},Plus:{cost:1,price:20000,credits:null,description:'More detailed planning and reasoning'},Pro:{cost:1,price:30000,credits:null,description:'The most advanced planning tier'}};
 // A saved questionnaire describes the client; it must not override the active subscription.
 export function generationSettings(subscriptionTier,input={}){
  if(!Object.hasOwn(models,subscriptionTier))throw new Error('Choose a valid subscription before generating a plan.');

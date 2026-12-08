@@ -38,6 +38,11 @@ export function publicError(error) {
   if(error?.code==='service-unavailable')return error.message;
   if(error?.code==='invalid-member')return 'Enter a valid Firebase account UID and associate name.';
   if(['auth/invalid-credential','auth/user-not-found','auth/wrong-password','auth/user-disabled'].includes(error?.code))return 'Email or password is incorrect, or this account is unavailable.';
+  if(error?.code==='auth/popup-closed-by-user'||error?.code==='auth/cancelled-popup-request')return 'Google sign-in was cancelled. You can try again.';
+  if(error?.code==='auth/popup-blocked')return 'Allow the Google sign-in pop-up for this website and try again.';
+  if(error?.code==='auth/operation-not-allowed')return 'Google sign-in needs to be enabled in the Firebase project.';
+  if(error?.code==='auth/unauthorized-domain')return 'This website address needs to be authorized for sign-in in Firebase.';
+  if(error?.code==='auth/account-exists-with-different-credential')return 'Sign in using your existing account method first. Your workspace access has not changed.';
   if(error?.code==='auth/invalid-email')return 'Enter a valid email address.';
   if(error?.code==='auth/network-request-failed')return 'Unable to reach sign-in. Check your internet connection and try again.';
   if(error?.code==='auth/too-many-requests')return 'Too many attempts. Please try again later.';

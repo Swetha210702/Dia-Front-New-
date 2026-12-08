@@ -1,4 +1,6 @@
-export const demoTiers={Standard:{price:999,credits:300},Pro:{price:1999,credits:750},Plus:{price:3499,credits:1500}};
+import {applySelectedTemplate} from './template-library.js';
+import {subscriptionPlans,creditPack,outputCreditCost} from './commercial-catalog.js';
+export const demoTiers=subscriptionPlans;
 export const stages=['New','Contacted','Qualified','Proposal','Won','Lost'];
 export function consumption(events,{actorId,month='',model=''}={}){
  const records=(events||[]).filter(e=>(!actorId||e.actorId===actorId)&&(!month||e.at.startsWith(month))&&(!model||e.model===model));
@@ -31,16 +33,19 @@ export function simulateSubscription(state,tier,date){
  state.demoSubscription={tier,status:'Active',started:date};
  state.invoices.push({id:'DEMO-INV-'+(state.invoices.length+1),date,description:tier+' sample subscription',amount:demoTiers[tier].price,status:'Paid',demo:true});
 }
-export function simulatePlanRun(state,{clientId,actorId},date,id){
+export function simulatePlanRun(state,{clientId,actorId,templateId='dietograms-booklet-v1'},date,id){
  if(!state.preview||!Object.hasOwn(demoTiers,state.tier))throw Error('Choose a sample subscription before running a sample plan.');
- const cost={Standard:3,Pro:5,Plus:8}[state.tier];
+ const cost=outputCreditCost;
  if(state.credits<cost)throw Error('The sample balance is too low. Test a credit top-up first.');
  if(!state.clients.some(c=>c.id===clientId)||!state.teamMembers.some(m=>m.id===actorId&&m.active))throw Error('Choose a sample client and active associate.');
  const template=state.plans[0];if(!template)throw Error('No sample template is available.');
  const plan={...structuredClone(template),id,clientId,model:state.tier,cost,version:1,status:'Draft',created:date.slice(0,10),name:'Example · '+state.tier+' workflow test'};
  delete plan.published;delete plan.parentId;delete plan.rootPlanId;delete plan.documentHtml;delete plan.documentPages;
  const [inputTokens,outputTokens]=({Standard:[4200,1800],Pro:[6800,3200],Plus:[9400,4600]})[state.tier];
+ Object.assign(plan,applySelectedTemplate(plan,state.clients.find(c=>c.id===clientId),templateId));
  state.plans.push(plan);state.credits-=cost;
  state.usageEvents.push({id:'USAGE-'+id,generationId:'GEN-'+id,planId:id,actorId,model:state.tier,providerModel:'Simulated '+state.tier+' model',inputTokens,outputTokens,cachedInputTokens:0,credits:cost,status:'Completed',at:date,demo:true});
  return plan;
 }
+
+export function simulateCreditTopUp(s,value,date,id){if(!s.preview)throw Error('Sample purchases require preview mode.');if(!s.tier)throw Error('Choose a sample subscription first.');const p=creditPack(value);s.credits+=p.credits;s.invoices.push({id,date,description:`Sample ${p.credits}-credit top-up`,amount:p.price,status:'Paid',demo:true});}

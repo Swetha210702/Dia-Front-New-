@@ -1,0 +1,25 @@
+{
+  "version": "1.8.6",
+  "build": 16,
+  "savedOn": "2026-12-08",
+  "websiteReference": "c10fd772a5b700f569a150bac772f8a84a004e56",
+  "targets": {
+    "web": "release-built",
+    "android": "source-updated-latest-native-build-not-verified",
+    "ios": "source-updated-latest-native-build-not-verified",
+    "macos": "source-updated-rebuild-required",
+    "windows": "source-ready-requires-windows-build"
+  },
+  "validation": {
+    "flutterTestsPassed": 159,
+    "firestoreRulesTestsPassed": 30,
+    "staticAnalysis": "passed",
+    "webReleaseBuild": "passed"
+  },
+  "limitations": [
+    "Latest real Firebase create-login flow needs testing after native rebuild.",
+    "Real diet-plan generation service and live payment processing are not configured.",
+    "Mac rebuild from the agent is blocked by Xcode cache permissions."
+  ],
+  "installedThisTask": false
+}

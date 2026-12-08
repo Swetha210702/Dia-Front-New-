@@ -10,14 +10,18 @@
     "test": "node --test tests/*.test.js",
     "build": "npm run verify:original && npm run check && node scripts/build.mjs",
     "test:rules": "firebase emulators:exec --config firebase.access-test.json --only firestore --project demo-dia-roles \"node --test tests/access.rules.test.mjs\"",
-    "verify:original": "node scripts/verify-original-ui.mjs"
+    "verify:original": "node scripts/verify-original-ui.mjs",
+    "test:demo": "npm run build && node scripts/verify-demo-flow.mjs"
   },
   "dependencies": {
-    "firebase": "^13.1.0"
+    "firebase": "^13.1.0",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",
     "firebase-tools": "^15.34.1",
+    "jsdom": "^29.1.1",
     "vite": "^8.3.5"
   },
   "overrides": {

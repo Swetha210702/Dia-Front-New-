@@ -1,3 +1,4 @@
+import {simulateCreditTopUp} from '../core/business.js';
 import {demoTiers,simulateSubscription,simulatePlanRun,validateLead} from '../core/business.js';
 import {opportunityForm,taskForm,checkoutForm,field} from './business-view.js';
 import {initializeBusinessService} from '../services/business-service.js';
@@ -27,7 +28,7 @@ export function createBusinessController({state:s,ui,render,showModal,closeModal
    if(action.startsWith('demo-')&&!s.preview)throw Error('Sample billing is available only in preview.');
    if(action==='demo-checkout'){const tier=el.dataset.tier;if(!demoTiers[tier])throw Error('Choose a valid plan.');showModal('Sample checkout',checkoutForm(tier));}
    if(action==='demo-cancel')await save(()=>{s.demoSubscription={...s.demoSubscription,status:'Cancelled'};s.tier=null;s.credits=0;toast('Sample subscription cancelled. No real subscription changed.');});
-   if(action==='demo-topup')await save(()=>{if(!s.tier)throw Error('Choose a sample subscription first.');s.credits+=100;s.invoices.push({id:'DEMO-INV-'+crypto.randomUUID(),date:new Date().toISOString().slice(0,10),description:'Sample 100-credit top-up',amount:299,status:'Paid',demo:true});});
+   if(action==='demo-topup')await save(()=>simulateCreditTopUp(s,el.dataset.pack,new Date().toISOString().slice(0,10),'DEMO-INV-'+crypto.randomUUID()));
    if(action==='demo-invoice'){const invoice=s.invoices.find(i=>i.id===id&&i.demo);if(!invoice)throw Error('Sample invoice not found.');showModal('Sample invoice',`<div class="notice">SAMPLE ONLY · Not a tax invoice. No payment collected.</div><h3>${esc(invoice.id)}</h3><p>${esc(invoice.date)} · ${esc(invoice.description)}</p><strong>${money(invoice.amount)} · ${esc(invoice.status)}</strong><p><button class="btn secondary" data-action="download-demo-invoice" data-id="${esc(id)}">Download sample invoice</button></p>`);}
    if(action==='download-demo-invoice'){const i=s.invoices.find(i=>i.id===id&&i.demo);if(!i)throw Error('Sample invoice not found.');download(i.id+'.txt',`SAMPLE ONLY — NOT A TAX INVOICE\n${i.id}\n${i.date}\n${i.description}\n${money(i.amount)}\nNo payment was collected.\n`,'text/plain');}
   }catch(e){toast(e.message||'Could not complete this action.');}
@@ -38,7 +39,7 @@ export function createBusinessController({state:s,ui,render,showModal,closeModal
   const data=Object.fromEntries(new FormData(form));
   try{
    if(form.id==='usage-filter-form'){ui.usageMonth=data.month;ui.usageAssociate=isOwner()?data.associate:'';ui.usageModel=data.model;render();return true;}
-   if(form.id==='demo-generation-form'){await save(()=>{simulatePlanRun(s,{clientId:data.clientId,actorId:isOwner()?data.actorId:actor()},new Date().toISOString(),'DEMO-PLAN-'+crypto.randomUUID());toast('Sample draft and simulated usage added. No live model was called.');});return true;}
+   if(form.id==='demo-generation-form'){await save(()=>{const plan=simulatePlanRun(s,{clientId:data.clientId,actorId:isOwner()?data.actorId:actor(),templateId:data.templateId||'dietograms-booklet-v1'},new Date().toISOString(),'DEMO-PLAN-'+crypto.randomUUID());ui.planId=plan.id;ui.pendingPdfPlan=plan.id;sessionStorage.setItem('dia-selected-plan',plan.id);location.hash='#report-editor';toast('Sample output created using 1 sample credit. No live model was called.');});return true;}
    if(!isOwner())throw Error('Only the practice owner can use this form.');
    if(form.id==='sales-filter-form'){ui.salesMonth=data.month;ui.salesAssociate=data.associate;render();return true;}
    if(form.id==='demo-checkout-form')await save(()=>{simulateSubscription(s,data.tier,new Date().toISOString().slice(0,10));toast('Sample subscription activated. A sample invoice was added to Billing.');});

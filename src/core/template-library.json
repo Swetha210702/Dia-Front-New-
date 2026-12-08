@@ -1,0 +1,50 @@
+[
+  {
+    "id": "dietograms-booklet-v1",
+    "name": "Signature booklet",
+    "description": "The supplied 21-page booklet, with green accents and image boxes.",
+    "accent": "#679900",
+    "kind": "booklet",
+    "pages": 21
+  },
+  {
+    "id": "clinical-v1",
+    "name": "Clinical clarity",
+    "description": "A restrained clinical report with client summary, meal schedule and review notes.",
+    "accent": "#284b63",
+    "kind": "clinical",
+    "pages": 3
+  },
+  {
+    "id": "weekly-v1",
+    "name": "Weekly planner",
+    "description": "A weekly overview, daily meal schedule and practical preparation checklist.",
+    "accent": "#33776d",
+    "kind": "weekly",
+    "pages": 3
+  },
+  {
+    "id": "wellness-v1",
+    "name": "Wellness journal",
+    "description": "A welcoming illustrated plan with goals, nutrition notes and progress prompts.",
+    "accent": "#9a5d42",
+    "kind": "wellness",
+    "pages": 4
+  },
+  {
+    "id": "performance-v1",
+    "name": "Performance plan",
+    "description": "A concise schedule with training context, fuelling notes and follow-up.",
+    "accent": "#65538b",
+    "kind": "performance",
+    "pages": 3
+  },
+  {
+    "id": "custom-v1",
+    "name": "Blank custom document",
+    "description": "Start with a blank page and add your own headings, text, tables and images.",
+    "accent": "#52636a",
+    "kind": "custom",
+    "pages": 1
+  }
+]

@@ -1,0 +1,64 @@
+name: dietograms
+description: Dietograms nutrition practice workspace.
+publish_to: none
+version: 1.8.6+16
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  firebase_core: ^5.1.0
+  firebase_auth: ^7.0.1
+  cloud_firestore: ^7.1.0
+  file_picker: ^13.3.2
+  pdf: ^3.13.1
+  printing: ^5.15.1
+  html: ^0.15.7
+  url_launcher: ^6.3.3
+  http: ^1.6.0
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/dietograms-logo.png
+    - assets/diet-plan-template.json
+    - assets/template-library.json
+    - assets/lato-OFL.txt
+  fonts:
+    - family: Lato
+      fonts:
+        - asset: assets/lato-400.ttf
+        - asset: assets/lato-400-italic.ttf
+          style: italic
+        - asset: assets/lato-700.ttf
+          weight: 700
+        - asset: assets/lato-700-italic.ttf
+          weight: 700
+          style: italic
+        - asset: assets/lato-900.ttf
+          weight: 900
+    - family: Manrope
+      fonts:
+        - asset: assets/manrope-400.ttf
+        - asset: assets/manrope-500.ttf
+          weight: 500
+        - asset: assets/manrope-600.ttf
+          weight: 600
+        - asset: assets/manrope-700.ttf
+          weight: 700
+        - asset: assets/manrope-800.ttf
+          weight: 800
+    - family: DM Mono
+      fonts:
+        - asset: assets/dm-mono-400.ttf
+        - asset: assets/dm-mono-500.ttf
+          weight: 500

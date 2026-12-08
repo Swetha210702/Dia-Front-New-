@@ -12,11 +12,11 @@ test('usage totals count input once, split models and isolate associates',()=>{
  assert.equal(consumption(s.usageEvents,{actorId:'demo-associate-1'}).totals.total,6000);
  assert.equal(consumption(s.usageEvents,{model:'Pro',month:'2026-11'}).totals.total,10000);
  assert.equal(consumption(s.usageEvents,{month:'2026-10'}).totals.total,0);
- assert.equal(canOpenRoute('salesAssociate','usage'),true);assert.equal(canOpenRoute('salesAssociate','sales'),false);
+ assert.equal(canOpenRoute('salesAssociate','credits'),true);assert.equal(canOpenRoute('salesAssociate','sales'),false);
 });
 test('sample checkout creates a sample invoice and cannot activate a live subscription',()=>{
  const s=previewWorkspace();simulateSubscription(s,'Pro','2026-11-24');
- assert.equal(s.tier,'Pro');assert.equal(s.credits,750);assert.equal(s.invoices[0].demo,true);
+ assert.equal(s.tier,'Pro');assert.equal(s.credits,1000);assert.equal(s.invoices[0].demo,true);
  assert.equal(s.session,false);assert.equal(s.verified,false);
  assert.throws(()=>simulateSubscription({...s,preview:false},'Plus','2026-11-24'));
  assert.throws(()=>simulateSubscription(s,'Unknown','2026-11-24'));
@@ -67,6 +67,6 @@ test('sample plan workflow consumes tier credits, creates a draft and appends at
  assert.throws(()=>simulatePlanRun(s,{clientId:'DEMO-1001',actorId:'demo-associate-1'},'2026-11-24T00:00:00Z','example'));
  simulateSubscription(s,'Pro','2026-11-24');
  const plan=simulatePlanRun(s,{clientId:'DEMO-1001',actorId:'demo-associate-1'},'2026-11-24T00:00:00Z','DEMO-PLAN-4');
- assert.equal(s.credits,745);assert.equal(plan.status,'Draft');assert.equal(s.usageEvents.at(-1).actorId,'demo-associate-1');assert.equal(s.usageEvents.at(-1).planId,plan.id);assert.equal(s.usageEvents.at(-1).demo,true);
+ assert.equal(s.credits,999);assert.equal(plan.status,'Draft');assert.equal(s.usageEvents.at(-1).actorId,'demo-associate-1');assert.equal(s.usageEvents.at(-1).planId,plan.id);assert.equal(s.usageEvents.at(-1).demo,true);
  s.credits=0;assert.throws(()=>simulatePlanRun(s,{clientId:'DEMO-1001',actorId:'demo-associate-1'},'2026-11-24T00:00:00Z','another'));
 });

@@ -13,13 +13,12 @@ export function applyAccessUI(root,state) {
  const bell=root.querySelector('a[aria-label="Notifications"]');if(bell)bell.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>';
  const nav=root.querySelector('nav[aria-label="Main navigation"]');
  if(nav&&!nav.querySelector('[href="#report-editor"]'))nav.insertAdjacentHTML('beforeend',`<a href="#report-editor" class="nav-item ${location.hash.startsWith('#report-editor')?'active':''}"><span class="nav-icon">E</span>Diet plan editor</a>`);
- if(nav&&!nav.querySelector('[href="#usage"]'))nav.insertAdjacentHTML('beforeend',`<a href="#usage" class="nav-item ${location.hash.startsWith('#usage')?'active':''}"><span class="nav-icon">U</span>Token consumption</a>`);
+ if(nav&&!nav.querySelector('[href="#credits"]'))nav.insertAdjacentHTML('beforeend',`<a href="#credits" class="nav-item ${location.hash.startsWith('#credits')?'active':''}"><span class="nav-icon">C</span>Credits</a>`);
  if(state.preview){const bar=root.querySelector('.topbar');if(bar&&!bar.querySelector('[data-action="preview-role"]'))bar.insertAdjacentHTML('beforeend',`<button class="btn secondary preview-role" data-action="preview-role">${role==='owner'?'Test generator view':'Return to owner'}</button>`);}
  
  if(state.preview){const balance=root.querySelector('.credit-card b');if(balance)balance.textContent=state.credits+' sample credits';const label=root.querySelector('.workspace-select small');if(label)label.textContent=(role==='owner'?'Owner':'Diet plan generator')+' workspace · Preview';}
  const pill=root.querySelector('.workspace-pill');if(pill){pill.textContent=role==='owner'?'OWNER':'DIET PLAN GENERATOR';pill.setAttribute('aria-label','Workspace role: '+(role==='owner'?'Owner':'Diet plan generator'));}
  if(role==='owner') {
-  if(nav&&!nav.querySelector('[href="#generators"]'))nav.insertAdjacentHTML('beforeend',`<a href="#generators" class="nav-item ${location.hash.startsWith('#generators')?'active':''}"><span class="nav-icon">G</span>Generator performance</a>`);
   if(nav&&!nav.querySelector('[href="#team-access"]'))nav.insertAdjacentHTML('beforeend',`<a href="#team-access" class="nav-item ${location.hash.startsWith('#team-access')?'active':''}"><span class="nav-icon">10</span>Team access</a>`);
   if(location.hash.startsWith('#team-access')){const title=root.querySelector('.breadcrumb strong');if(title)title.textContent='Team access';}
  } else {

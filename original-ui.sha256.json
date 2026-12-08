@@ -43,5 +43,23 @@
     "src/styles/reference-fruits.css": "ff15338ffff46246339bc7ecebf3c18f2c2140bed78770462a21843a7ee1b487",
     "src/styles/site-brand.css": "08ed244ee769c54e8376e4a185a49d91e00f219e0521da4de33a2a59a0fcba7d",
     "src/styles/theme.css": "937764218f98e4b099174ec5896b03b3b5ad5f4c373724c05a758fd0fcc42bcb"
+  },
+  "overrides": {
+    "src/core/generation-tier.js": {
+      "sha256": "3cef48a8ce0692eb27276ec8724f595d31ac76633ffe20fea08ab7c06c897a5e",
+      "reason": "26 November 2026: user requested Standard/Plus/Pro pricing and one credit per completed output."
+    },
+    "src/core/rich-text.js": {
+      "sha256": "2feecc60fb285317024c35c7853a5d9e5be89340b1c02fa311c9c7f04a1ca2bf",
+      "reason": "27 November 2026: user requested visible table titles and all column headers in website drafts; preserve captions through saving and page continuation."
+    },
+    "src/core/document-editor.js": {
+      "sha256": "61921050f42a554d1118b54761362889d4a2fdf2cb24172d1118bec925670235",
+      "reason": "27 November 2026: custom layouts preserve structured meals and Word export does not duplicate a logo moved into the body."
+    },
+    "src/core/paged-editor.js": {
+      "sha256": "6771323c9f223e008f5fda235452a60ef195421463eb634ce4a47b3d7b21d722",
+      "reason": "27 November 2026: visible/repeated table captions and remove reserved logo space in image-free website drafts."
+    }
   }
 }
